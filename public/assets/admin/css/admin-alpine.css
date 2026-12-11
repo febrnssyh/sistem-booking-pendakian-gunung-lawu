@@ -1,0 +1,1176 @@
+/* ==========================================================================
+   Gunung Lawu (Via Cemoro Kandang) — Alpine Ops Admin Design System
+   Scoped exclusively to Admin Panel (layoutAdmin.blade.php).
+   ========================================================================== */
+
+:root {
+    /* Surfaces */
+    --lawu-canvas: #F6F7F5;
+    --lawu-surface: #FFFFFF;
+    --lawu-surface-subtle: #F8FAF9;
+    --lawu-surface-muted: #F1F4F2;
+    --lawu-surface-hover: #F2F6F4;
+
+    /* Sidebar (Deep Alpine Pine-Slate) */
+    --lawu-sidebar-bg: #0D1B17;
+    --lawu-sidebar-footer: #091411;
+    --lawu-sidebar-border: rgba(255, 255, 255, 0.08);
+    --lawu-sidebar-text: #B8C7C1;
+    --lawu-sidebar-muted: #8DA39B;
+    --lawu-sidebar-hover: rgba(255, 255, 255, 0.06);
+    --lawu-sidebar-active-bg: rgba(15, 76, 58, 0.65);
+    --lawu-sidebar-active-border: #34D399;
+
+    /* Brand Accent (Deep Forest / Pine Emerald) */
+    --lawu-accent: #0F4C3A;
+    --lawu-accent-hover: #0B3B2D;
+    --lawu-accent-soft: #E6F2EE;
+    --lawu-accent-border: #B7DDD0;
+
+    /* Text (WCAG AA verified >= 5.98:1) */
+    --lawu-text: #0F172A;
+    --lawu-text-secondary: #475569;
+    --lawu-text-muted: #526071;
+
+    /* Borders */
+    --lawu-border: #E2E8E5;
+    --lawu-border-strong: #CBD5D0;
+
+    /* Semantic Soft Tokens (WCAG AA >= 6.8:1) */
+    --lawu-success-bg: #ECFDF5;
+    --lawu-success-text: #065F46;
+    --lawu-success-border: #A7F3D0;
+
+    --lawu-info-bg: #EFF6FF;
+    --lawu-info-text: #1E40AF;
+    --lawu-info-border: #BFDBFE;
+
+    --lawu-trail-bg: #F0FDFA;
+    --lawu-trail-text: #115E59;
+    --lawu-trail-border: #99F6E4;
+
+    --lawu-amber-bg: #FFFBEB;
+    --lawu-amber-text: #92400E;
+    --lawu-amber-border: #FDE68A;
+
+    --lawu-rose-bg: #FEF2F2;
+    --lawu-rose-text: #991B1B;
+    --lawu-rose-border: #FECACA;
+
+    --lawu-stone-bg: #F1F5F9;
+    --lawu-stone-text: #334155;
+    --lawu-stone-border: #CBD5E1;
+
+    /* Typography */
+    --lawu-font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --lawu-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --lawu-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Geometry & Elevation */
+    --lawu-radius-sm: 6px;
+    --lawu-radius-md: 10px;
+    --lawu-radius-lg: 14px;
+    --lawu-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --lawu-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+
+    /* Layout */
+    --lawu-sidebar-w: 256px;
+    --lawu-transition: 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Base Layer */
+html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body.lawu-admin {
+    background-color: var(--lawu-canvas);
+    color: var(--lawu-text);
+    font-family: var(--lawu-font-body);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6,
+.lawu-heading {
+    font-family: var(--lawu-font-heading);
+    color: var(--lawu-text);
+    letter-spacing: -0.02em;
+}
+
+.lawu-mono {
+    font-family: var(--lawu-font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.lawu-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Interactive Affordances (R-39 & R-32) */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+[role="button"] {
+    cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+    cursor: not-allowed;
+}
+
+:focus-visible {
+    outline: 2px solid var(--lawu-accent);
+    outline-offset: 2px;
+}
+
+.sidebar :focus-visible,
+.mobile-header :focus-visible {
+    outline: 2px solid var(--lawu-sidebar-active-border);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Navigation Shell (Sidebar + Mobile Header)
+   ========================================================================== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--lawu-sidebar-w);
+    height: 100vh;
+    background-color: var(--lawu-sidebar-bg);
+    color: var(--lawu-sidebar-text);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 1040;
+    border-right: 1px solid var(--lawu-sidebar-border);
+    transition: transform var(--lawu-transition);
+}
+
+.sidebar-top {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.sidebar-header {
+    padding: 20px 18px;
+    border-bottom: 1px solid var(--lawu-sidebar-border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sidebar-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    background-color: #FFFFFF;
+    border-radius: 10px;
+    padding: 3px;
+    flex-shrink: 0;
+}
+
+.sidebar-brand-title {
+    font-family: var(--lawu-font-heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.sidebar-brand-sub {
+    font-size: 0.75rem;
+    color: var(--lawu-sidebar-muted);
+    line-height: 1.2;
+}
+
+.sidebar-nav {
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-section-label {
+    font-family: var(--lawu-font-heading);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--lawu-sidebar-muted);
+    padding: 8px 12px 6px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    min-height: 44px;
+    border-radius: var(--lawu-radius-md);
+    color: var(--lawu-sidebar-text);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+    position: relative;
+    transition: background-color var(--lawu-transition), color var(--lawu-transition), border-color var(--lawu-transition);
+}
+
+.sidebar-link i {
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+.sidebar-link:hover {
+    color: #FFFFFF;
+    background-color: var(--lawu-sidebar-hover);
+}
+
+.sidebar-link.active {
+    color: #FFFFFF;
+    font-weight: 600;
+    background-color: var(--lawu-sidebar-active-bg);
+    border-color: rgba(52, 211, 153, 0.25);
+}
+
+.sidebar-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background-color: var(--lawu-sidebar-active-border);
+}
+
+.sidebar-link.active i {
+    color: var(--lawu-sidebar-active-border);
+    opacity: 1;
+}
+
+.sidebar-divider {
+    height: 1px;
+    background-color: var(--lawu-sidebar-border);
+    margin: 10px 12px;
+}
+
+.sidebar-logout-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    text-align: left;
+    color: #FCA5A5;
+}
+
+.sidebar-logout-btn:hover {
+    color: #FEE2E2;
+    background-color: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.25);
+}
+
+.admin-info {
+    padding: 14px 16px;
+    background-color: var(--lawu-sidebar-footer);
+    border-top: 1px solid var(--lawu-sidebar-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background-color: var(--lawu-accent);
+    color: #FFFFFF;
+    font-family: var(--lawu-font-heading);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.admin-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    line-height: 1.25;
+}
+
+.admin-role {
+    font-size: 0.72rem;
+    color: var(--lawu-sidebar-muted);
+}
+
+.admin-clock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--lawu-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    color: var(--lawu-sidebar-text);
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--lawu-sidebar-border);
+    border-radius: var(--lawu-radius-sm);
+    padding: 6px 10px;
+}
+
+.admin-clock i {
+    color: var(--lawu-sidebar-active-border);
+}
+
+/* Main Content Area */
+.content {
+    width: calc(100% - var(--lawu-sidebar-w));
+    margin-left: var(--lawu-sidebar-w);
+    min-height: 100vh;
+    padding: 28px 32px 44px;
+}
+
+.lawu-container {
+    max-width: 1380px;
+    margin: 0 auto;
+}
+
+/* Mobile Header */
+.mobile-header {
+    display: none;
+    background-color: var(--lawu-sidebar-bg);
+    color: #FFFFFF;
+    padding: 10px 16px;
+    height: 60px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1030;
+    border-bottom: 1px solid var(--lawu-sidebar-border);
+}
+
+.mobile-menu-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--lawu-radius-md);
+    border: 1px solid var(--lawu-sidebar-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: #FFFFFF;
+    transition: background-color var(--lawu-transition);
+}
+
+.mobile-menu-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 20, 17, 0.55);
+    z-index: 1035;
+}
+
+.sidebar-overlay.show {
+    display: block;
+}
+
+@media (max-width: 991.98px) {
+    .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .content {
+        width: 100%;
+        margin-left: 0;
+        padding: 78px 16px 32px;
+    }
+}
+
+/* ==========================================================================
+   Page Header & Typography Hierarchy
+   ========================================================================== */
+.lawu-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.lawu-page-title {
+    font-family: var(--lawu-font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--lawu-text);
+    margin: 0 0 4px;
+    line-height: 1.25;
+}
+
+.lawu-page-subtitle {
+    font-size: 0.9rem;
+    color: var(--lawu-text-secondary);
+    margin: 0;
+}
+
+.lawu-date-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--lawu-surface);
+    border: 1px solid var(--lawu-border);
+    border-radius: var(--lawu-radius-md);
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--lawu-text-secondary);
+}
+
+.lawu-date-chip i {
+    color: var(--lawu-accent);
+}
+
+/* ==========================================================================
+   Surfaces & Cards (Clean 1px Borders, Restraint on Shadow)
+   ========================================================================== */
+.lawu-card {
+    background-color: var(--lawu-surface);
+    border: 1px solid var(--lawu-border);
+    border-radius: var(--lawu-radius-lg);
+    box-shadow: var(--lawu-shadow-xs);
+}
+
+.lawu-card-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--lawu-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.lawu-card-title {
+    font-family: var(--lawu-font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--lawu-text);
+    margin: 0;
+    letter-spacing: -0.015em;
+}
+
+.lawu-card-subtitle {
+    font-size: 0.8125rem;
+    color: var(--lawu-text-muted);
+    margin: 2px 0 0;
+}
+
+.lawu-card-body {
+    padding: 22px;
+}
+
+/* KPI Metric Cards */
+.lawu-kpi-card {
+    background-color: var(--lawu-surface);
+    border: 1px solid var(--lawu-border);
+    border-radius: var(--lawu-radius-lg);
+    padding: 20px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--lawu-shadow-xs);
+    transition: border-color var(--lawu-transition), box-shadow var(--lawu-transition);
+}
+
+.lawu-kpi-card:hover {
+    border-color: var(--lawu-border-strong);
+    box-shadow: var(--lawu-shadow-sm);
+}
+
+.lawu-kpi-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--lawu-text-muted);
+    margin-bottom: 8px;
+}
+
+.lawu-kpi-value {
+    font-family: var(--lawu-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--lawu-text);
+    line-height: 1.15;
+}
+
+.lawu-kpi-unit {
+    font-family: var(--lawu-font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--lawu-text-muted);
+    margin-left: 4px;
+}
+
+/* Soft Tinted Icon Containers */
+.lawu-icon-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.lawu-icon-badge.sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.lawu-icon-pine { background-color: var(--lawu-accent-soft); color: var(--lawu-accent); }
+.lawu-icon-success { background-color: var(--lawu-success-bg); color: var(--lawu-success-text); }
+.lawu-icon-info { background-color: var(--lawu-info-bg); color: var(--lawu-info-text); }
+.lawu-icon-trail { background-color: var(--lawu-trail-bg); color: var(--lawu-trail-text); }
+.lawu-icon-amber { background-color: var(--lawu-amber-bg); color: var(--lawu-amber-text); }
+.lawu-icon-rose { background-color: var(--lawu-rose-bg); color: var(--lawu-rose-text); }
+.lawu-icon-stone { background-color: var(--lawu-stone-bg); color: var(--lawu-stone-text); }
+
+/* Slim Progress Bar (Quota) */
+.lawu-progress {
+    height: 6px;
+    background-color: var(--lawu-surface-muted);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 14px;
+}
+
+.lawu-progress-bar {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 240ms ease;
+}
+
+.lawu-progress-bar.pine { background-color: var(--lawu-accent); }
+.lawu-progress-bar.amber { background-color: #D97706; }
+.lawu-progress-bar.rose { background-color: #DC2626; }
+
+/* ==========================================================================
+   Soft Semantic Badges (Functional Status Only)
+   ========================================================================== */
+.lawu-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.lawu-badge-success {
+    background-color: var(--lawu-success-bg);
+    color: var(--lawu-success-text);
+    border-color: var(--lawu-success-border);
+}
+
+.lawu-badge-info {
+    background-color: var(--lawu-info-bg);
+    color: var(--lawu-info-text);
+    border-color: var(--lawu-info-border);
+}
+
+.lawu-badge-trail {
+    background-color: var(--lawu-trail-bg);
+    color: var(--lawu-trail-text);
+    border-color: var(--lawu-trail-border);
+}
+
+.lawu-badge-amber {
+    background-color: var(--lawu-amber-bg);
+    color: var(--lawu-amber-text);
+    border-color: var(--lawu-amber-border);
+}
+
+.lawu-badge-rose {
+    background-color: var(--lawu-rose-bg);
+    color: var(--lawu-rose-text);
+    border-color: var(--lawu-rose-border);
+}
+
+.lawu-badge-stone {
+    background-color: var(--lawu-stone-bg);
+    color: var(--lawu-stone-text);
+    border-color: var(--lawu-stone-border);
+}
+
+/* Monospace Code Pill (TRX ID / Member Code) */
+.lawu-code-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--lawu-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--lawu-text);
+    background-color: var(--lawu-surface-muted);
+    border: 1px solid var(--lawu-border);
+    border-radius: 6px;
+    padding: 3px 8px;
+}
+
+/* ==========================================================================
+   Buttons (Consistent Radius, Clear Hierarchy, >= 40px/44px Touch Friendly)
+   ========================================================================== */
+.lawu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-family: var(--lawu-font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 10px 16px;
+    min-height: 40px;
+    border-radius: var(--lawu-radius-md);
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: background-color var(--lawu-transition), color var(--lawu-transition), border-color var(--lawu-transition);
+}
+
+.lawu-btn-sm {
+    font-size: 0.8rem;
+    padding: 7px 12px;
+    min-height: 36px;
+    border-radius: 8px;
+}
+
+.lawu-btn-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 8px;
+}
+
+.lawu-btn-primary {
+    background-color: var(--lawu-accent);
+    color: #FFFFFF;
+    border-color: var(--lawu-accent);
+}
+
+.lawu-btn-primary:hover {
+    background-color: var(--lawu-accent-hover);
+    border-color: var(--lawu-accent-hover);
+    color: #FFFFFF;
+}
+
+.lawu-btn-secondary {
+    background-color: var(--lawu-surface);
+    color: var(--lawu-text);
+    border-color: var(--lawu-border-strong);
+}
+
+.lawu-btn-secondary:hover {
+    background-color: var(--lawu-surface-muted);
+    border-color: #94A3B8;
+    color: var(--lawu-text);
+}
+
+.lawu-btn-ghost {
+    background-color: transparent;
+    color: var(--lawu-text-secondary);
+    border-color: transparent;
+}
+
+.lawu-btn-ghost:hover {
+    background-color: var(--lawu-surface-muted);
+    color: var(--lawu-text);
+}
+
+.lawu-btn-amber {
+    background-color: var(--lawu-amber-bg);
+    color: var(--lawu-amber-text);
+    border-color: var(--lawu-amber-border);
+}
+
+.lawu-btn-amber:hover {
+    background-color: #FEF3C7;
+    color: #78350F;
+}
+
+.lawu-btn-danger {
+    background-color: #B91C1C;
+    color: #FFFFFF;
+    border-color: #B91C1C;
+}
+
+.lawu-btn-danger:hover {
+    background-color: #991B1B;
+    color: #FFFFFF;
+}
+
+.lawu-btn-danger-soft {
+    background-color: var(--lawu-rose-bg);
+    color: var(--lawu-rose-text);
+    border-color: var(--lawu-rose-border);
+}
+
+.lawu-btn-danger-soft:hover {
+    background-color: #FEE2E2;
+    color: #7F1D1D;
+}
+
+.lawu-btn:disabled {
+    opacity: 0.55;
+}
+
+/* ==========================================================================
+   Form Inputs & Controls
+   ========================================================================== */
+.lawu-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--lawu-text);
+    margin-bottom: 6px;
+}
+
+.lawu-input,
+.lawu-select,
+.lawu-textarea {
+    width: 100%;
+    font-family: var(--lawu-font-body);
+    font-size: 0.875rem;
+    color: var(--lawu-text);
+    background-color: var(--lawu-surface);
+    border: 1px solid var(--lawu-border-strong);
+    border-radius: var(--lawu-radius-md);
+    padding: 9px 12px;
+    min-height: 40px;
+    transition: border-color var(--lawu-transition), box-shadow var(--lawu-transition);
+}
+
+.lawu-input:focus,
+.lawu-select:focus,
+.lawu-textarea:focus {
+    border-color: var(--lawu-accent);
+    box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.14);
+    outline: none;
+}
+
+.lawu-input-group {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--lawu-border-strong);
+    border-radius: var(--lawu-radius-md);
+    background-color: var(--lawu-surface);
+    overflow: hidden;
+    transition: border-color var(--lawu-transition), box-shadow var(--lawu-transition);
+}
+
+.lawu-input-group:focus-within {
+    border-color: var(--lawu-accent);
+    box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.14);
+}
+
+.lawu-input-group .lawu-input-addon {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    color: var(--lawu-text-muted);
+    background-color: var(--lawu-surface-subtle);
+    border-right: 1px solid var(--lawu-border);
+    font-size: 0.95rem;
+}
+
+.lawu-input-group input {
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    font-size: 0.875rem;
+    color: var(--lawu-text);
+    background: transparent;
+}
+
+/* ==========================================================================
+   Alerts & Callouts
+   ========================================================================== */
+.lawu-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: var(--lawu-radius-md);
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    margin-bottom: 20px;
+}
+
+.lawu-alert-success {
+    background-color: var(--lawu-success-bg);
+    color: var(--lawu-success-text);
+    border-color: var(--lawu-success-border);
+}
+
+.lawu-alert-danger {
+    background-color: var(--lawu-rose-bg);
+    color: var(--lawu-rose-text);
+    border-color: var(--lawu-rose-border);
+}
+
+.lawu-alert-info {
+    background-color: var(--lawu-surface-subtle);
+    color: var(--lawu-text-secondary);
+    border-color: var(--lawu-border);
+}
+
+/* ==========================================================================
+   Tables (Clean Operational Grid)
+   ========================================================================== */
+.lawu-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.lawu-table thead th {
+    background-color: var(--lawu-surface-subtle);
+    color: var(--lawu-text-muted);
+    font-family: var(--lawu-font-heading);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--lawu-border);
+    white-space: nowrap;
+}
+
+.lawu-table tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--lawu-border);
+    vertical-align: middle;
+    font-size: 0.875rem;
+    color: var(--lawu-text);
+}
+
+.lawu-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.lawu-table tbody tr {
+    transition: background-color var(--lawu-transition);
+}
+
+.lawu-table tbody tr:hover {
+    background-color: var(--lawu-surface-hover);
+}
+
+/* ==========================================================================
+   Dashboard Scanner Viewfinder
+   ========================================================================== */
+.lawu-viewfinder {
+    border: 1.5px dashed var(--lawu-border-strong);
+    border-radius: var(--lawu-radius-md);
+    background-color: var(--lawu-surface-subtle);
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    transition: border-color var(--lawu-transition), background-color var(--lawu-transition);
+}
+
+.lawu-viewfinder:hover {
+    border-color: var(--lawu-accent);
+    background-color: #F4F8F6;
+}
+
+.lawu-viewfinder-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    background-color: var(--lawu-accent-soft);
+    color: var(--lawu-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+}
+
+/* Quick Action List */
+.lawu-quick-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: var(--lawu-radius-md);
+    text-decoration: none;
+    color: var(--lawu-text);
+    transition: background-color var(--lawu-transition);
+}
+
+.lawu-quick-item:hover {
+    background-color: var(--lawu-surface-hover);
+    color: var(--lawu-text);
+}
+
+/* ==========================================================================
+   Toolbar (Data Pendaftaran Unified Control Bar)
+   ========================================================================== */
+.lawu-toolbar {
+    background-color: var(--lawu-surface);
+    border: 1px solid var(--lawu-border);
+    border-radius: var(--lawu-radius-lg);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.lawu-segmented {
+    display: inline-flex;
+    background-color: var(--lawu-surface-muted);
+    border: 1px solid var(--lawu-border);
+    border-radius: var(--lawu-radius-md);
+    padding: 3px;
+    gap: 2px;
+}
+
+.lawu-segmented-btn {
+    border: none;
+    background: transparent;
+    color: var(--lawu-text-secondary);
+    padding: 6px 12px;
+    min-height: 34px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color var(--lawu-transition), color var(--lawu-transition);
+}
+
+.lawu-segmented-btn:hover {
+    color: var(--lawu-text);
+}
+
+.lawu-segmented-btn.active {
+    background-color: var(--lawu-surface);
+    color: var(--lawu-accent);
+    box-shadow: var(--lawu-shadow-xs);
+}
+
+/* ==========================================================================
+   Simple-DataTables Override (Data Pendaki)
+   ========================================================================== */
+.datatable-wrapper .datatable-top {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--lawu-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.datatable-wrapper .datatable-bottom {
+    padding: 14px 22px;
+    border-top: 1px solid var(--lawu-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.84rem;
+    color: var(--lawu-text-muted);
+}
+
+.datatable-dropdown label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--lawu-text-secondary);
+    margin: 0;
+}
+
+.datatable-selector {
+    font-family: var(--lawu-font-body);
+    font-size: 0.84rem;
+    color: var(--lawu-text);
+    background-color: var(--lawu-surface);
+    border: 1px solid var(--lawu-border-strong);
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-height: 36px;
+}
+
+.datatable-search .datatable-input {
+    font-family: var(--lawu-font-body);
+    font-size: 0.85rem;
+    color: var(--lawu-text);
+    background-color: var(--lawu-surface);
+    border: 1px solid var(--lawu-border-strong);
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 36px;
+    min-width: 240px;
+    transition: border-color var(--lawu-transition), box-shadow var(--lawu-transition);
+}
+
+.datatable-search .datatable-input:focus {
+    border-color: var(--lawu-accent);
+    box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.14);
+    outline: none;
+}
+
+.datatable-container {
+    border: none !important;
+    overflow-x: auto;
+}
+
+.datatable-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.datatable-table > thead > tr > th {
+    background-color: var(--lawu-surface-subtle);
+    color: var(--lawu-text-muted);
+    font-family: var(--lawu-font-heading);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--lawu-border);
+}
+
+.datatable-table > tbody > tr > td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--lawu-border);
+    vertical-align: middle;
+}
+
+.datatable-table > tbody > tr:hover {
+    background-color: var(--lawu-surface-hover);
+}
+
+.datatable-pagination ul {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.datatable-pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--lawu-border);
+    background-color: var(--lawu-surface);
+    color: var(--lawu-text-secondary);
+    font-family: var(--lawu-font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--lawu-transition), border-color var(--lawu-transition), color var(--lawu-transition);
+}
+
+.datatable-pagination a:hover {
+    background-color: var(--lawu-surface-muted);
+    border-color: var(--lawu-border-strong);
+    color: var(--lawu-text);
+}
+
+.datatable-pagination .datatable-active a {
+    background-color: var(--lawu-accent);
+    border-color: var(--lawu-accent);
+    color: #FFFFFF;
+}
+
+/* Laravel Bootstrap Pagination Override */
+.pagination .page-link {
+    color: var(--lawu-text-secondary);
+    border-color: var(--lawu-border);
+    font-family: var(--lawu-font-mono);
+    font-size: 0.82rem;
+    border-radius: 8px;
+    margin: 0 2px;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--lawu-accent);
+    border-color: var(--lawu-accent);
+    color: #FFFFFF;
+}
+
+/* Reduced Motion (R-39) */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
